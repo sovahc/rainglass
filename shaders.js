@@ -48,8 +48,9 @@ vec2 point;
 void lamp(vec2 center, float radius, vec3 tint, vec3 halo, float power) {
   vec2 d = (point-center)/radius;
   float r = length(d);
-  float edge = 1.-smoothstep(.977,1.023,r);
-  color = mix(color,color*.14+tint,edge*min(1.,power*3.));
+  float core = 1.-smoothstep(.92,.97,r);
+  float rim = 1.-smoothstep(1.075,1.125,r);
+  color = mix(color,color*.14+tint,(.42*rim+.58*core)*min(1.,power*3.));
   color += halo*exp(-r*r*.53);
   vec3 spectrum = (tint+halo);
   if (center.y > 580.) {
@@ -130,7 +131,7 @@ void main() {
   float seed = drop.w*96.;
   float aspect = 1.1 + .68*smoothstep(.55,5.,radius) + .27*sin(seed);
   local = corner()*1.45;
-  vec2 offset = local*vec2(aspect,1./aspect)*radius;
+  vec2 offset = local*vec2(.9*aspect,1./aspect)*radius;
   offset.y *= 1.+speed*.0018;
   offset.y += offset.x*(-.09+.18*cos(seed*2.1));
   shape = vec2(radius,seed);
