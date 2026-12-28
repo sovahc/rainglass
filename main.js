@@ -83,7 +83,7 @@ function drawWater() {
   for (const drop of rain.drops) {
     data[i++] = drop.x;
     data[i++] = drop.y;
-    data[i++] = drop.radius;
+    data[i++] = contactRadius(drop.radius);
     data[i++] = drop.shape;
     data[i++] = drop.speed;
   }

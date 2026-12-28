@@ -132,7 +132,7 @@ void main() {
   float aspect = 1.1 + .68*smoothstep(.55,5.,radius) + .27*sin(seed);
   local = corner()*1.45;
   vec2 offset = local*vec2(.9*aspect,1./aspect)*radius;
-  offset.y *= 1.+speed*.0018;
+  offset.y *= 1.+speed*.0009;
   offset.y += offset.x*(-.09+.18*cos(seed*2.1));
   shape = vec2(radius,seed);
   gl_Position = vec4(coordinates(drop.xy+offset)*2.-1.,0.,1.);

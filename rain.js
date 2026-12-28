@@ -1,3 +1,10 @@
+// Extra volume thickens large drops more than it widens their contact patch.
+function contactRadius(radius) {
+  if (radius <= 4) return radius;
+  const extra = radius-4;
+  return 4 + extra/(1+.16*extra);
+}
+
 // Positions use the same 1700 × 1000 field as the lens, including the side margins.
 function makeRain() {
   let seed = 93751;
@@ -39,7 +46,8 @@ function makeRain() {
 
   function absorb(drop) {
     const {x,y,radius} = drop;
-    const reach = 1.15*radius + 14;
+    const contact = contactRadius(radius);
+    const reach = 1.15*contact + 14;
     // A pinned bead shifts toward the center of mass; runoff carries its momentum.
     let mass = radius**3;
     for (let j = y-reach; j <= y+reach+cellSize; j += cellSize) {
@@ -48,7 +56,7 @@ function makeRain() {
           if (other === drop) continue;
           const dx = (x-other.x)*.77;
           const dy = (y-other.y)*1.36;
-          if (dx*dx + dy*dy > (.83*(radius+other.radius))**2) continue;
+          if (dx*dx + dy*dy > (.83*(contact+contactRadius(other.radius)))**2) continue;
           const added = other.radius**3;
           mass += added;
           if (!drop.speed || other.speed) {
@@ -107,7 +115,8 @@ function makeRain() {
       const steps = Math.ceil(drop.speed*seconds/5);
       const distance = drop.speed*seconds/steps;
       for (let i = 0; i < steps; i++) {
-        drop.x += drop.drift*seconds/steps + distance*(.13*Math.sin(drop.y*.067+drop.shape*90)-.045);
+        const lateral = drop.drift*seconds/steps + distance*(.13*Math.sin(drop.y*.067+drop.shape*90)-.045);
+        drop.x += lateral/(1+(drop.radius/4)**3);
         drop.y += distance;
         if (drop.y > 1020 || drop.x < -138 || drop.x > 1638) {
           remove(drop);
@@ -121,7 +130,8 @@ function makeRain() {
         const bead = .5+random()**2*2.7;
         if (drop.radius**3 > runoff**3 + bead**3) {
           drop.radius = Math.cbrt(drop.radius**3 - bead**3);
-          deposit(drop.x+(random()-.5)*drop.radius*1.45,drop.y-drop.radius-6,bead);
+          const contact = contactRadius(drop.radius);
+          deposit(drop.x+(random()-.5)*contact*1.45,drop.y-contact-6,bead);
         }
       }
     }
